@@ -684,12 +684,11 @@ Security properties that require negative tests include:
 
 ## Current Accepted Risks
 
-On 20 November 2026 Lloyd Smart, as owner and reviewer, approved temporary
-acceptance of the 38 exact inherited UniFi Java findings (**27 HIGH and
-11 CRITICAL**) until **00:00 UTC on 27 November 2026, exclusive**. The earlier
-approval expired at 00:00 UTC on 16 November. The new decision expressly
-includes the availability risk from the unknown production MongoDB compressor
-configuration.
+On 2 December 2026 Lloyd Smart approved temporary acceptance of the 38
+inherited UniFi Java findings (**27 HIGH and 11 CRITICAL**) until
+**00:00 UTC on 9 December 2026, exclusive**. The previous acceptance expired
+on 27 November. The decision includes the unresolved MongoDB/Snappy
+availability risk.
 
 The [exception registry](.security/container-exceptions.json) scopes each record
 to `linux/amd64`, the exact `10.6.106-ls147` upstream index digest
@@ -699,12 +698,10 @@ version, path, scanner severity and fixed-version text. Introduced findings
 always block. The scanner rejects expired entries and enforces exact matching
 for each accepted finding.
 
-The [20 November review](docs/vendor-finding-review-2026-11-20.md) records
-the decision and scan results. The examined ls155 vendor image retains the
-same 38 findings and identical bytes at all 14 affected JAR paths.
-Independent replacement of bundled JARs remains unqualified. The rebuilt
-UniFi image fixes the separate OpenJDK finding, `CVE-2026-114938`, using the
-Ubuntu security update. The [9 November review](docs/vendor-finding-review-2026-11-09.md)
+The [2 December review](docs/vendor-finding-review-2026-12-02.md) records
+the PR #102 scan results, the Guava metadata change and the ls156 comparison.
+The [20 November review](docs/vendor-finding-review-2026-11-20.md) documents
+the OpenJDK remediation. The [9 November review](docs/vendor-finding-review-2026-11-09.md)
 records the earlier finding-specific evidence and bounded Snappy tests.
 
 For `CVE-2026-108106`, the observed inform path validates compressed input
