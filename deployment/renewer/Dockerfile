@@ -4,12 +4,16 @@ FROM python:3.15-slim-trixie@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3
 
 # The pinned upstream predates Trixie's CVE-2026-103111 PCRE2 security update.
 # It also predates DSA-6657-1 for libzstd1 (CVE-2026-124851).
+# Upgrade OpenSSL for CVE-2026-107494 and CVE-2026-124709.
 RUN apt-get update \
     && apt-get install --yes --no-install-recommends --only-upgrade \
         apt=3.0.4 \
         libapt-pkg7.0=3.0.4 \
         libpcre2-8-0=10.46-1~deb13u3 \
+        libssl3t64=3.5.10-1~deb13u1 \
         libzstd1=1.5.7+dfsg-1+deb13u1 \
+        openssl=3.5.10-1~deb13u1 \
+        openssl-provider-legacy=3.5.10-1~deb13u1 \
         zlib1g=1:1.3.dfsg+really1.3.1-1+deb13u1 \
     && rm -rf /var/lib/apt/lists/*
 
