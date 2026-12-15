@@ -111,7 +111,7 @@ jobs:
     env:
       RENEWER_IMAGE: local/unifi-cert-renewer-ci:${{ github.sha }}
       UNIFI_IMAGE: local/unifi-network-application-cert-renewer-ci:${{ github.sha }}
-      UNIFI_TEST_UPSTREAM: lscr.io/linuxserver/unifi-network-application@sha256:5f5e76c95b5bd4becb0cdb1b96ef53a468e75ca0f7a096ca5c24fc30998b382a
+      UNIFI_TEST_UPSTREAM: lscr.io/linuxserver/unifi-network-application@sha256:a353d997851307c29c86e2b9758c66f53711e18b6c1e8da7a3c2d4f6a1a1ac7d
 
     steps:
       - name: Checkout repository
