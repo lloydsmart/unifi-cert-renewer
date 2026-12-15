@@ -24,6 +24,12 @@ updates:
       interval: weekly
     labels: [dependencies, docker]
     open-pull-requests-limit: 10
+    # Upgrade Python runtime families through explicitly reviewed changes.
+    ignore:
+      - dependency-name: python
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
 
 # deployment/unifi/Dockerfile uses ARG UNIFI_IMAGE followed by FROM ${UNIFI_IMAGE}.
 # Dependabot does not update Docker images referenced through ARG, so the reviewed
