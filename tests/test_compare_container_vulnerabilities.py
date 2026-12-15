@@ -402,7 +402,7 @@ def test_current_unifi_exception_registry_matches_approved_review():
     registry = (
         Path(__file__).resolve().parents[1] / ".security/container-exceptions.json"
     )
-    entries = comparator.load_exceptions(registry, today=date(2026, 12, 2))
+    entries = comparator.load_exceptions(registry, today=date(2026, 12, 15))
     identifiers = {entry.identifier for entry in entries}
 
     assert len(entries) == len(identifiers) == 38
@@ -423,12 +423,12 @@ def test_current_unifi_exception_registry_matches_approved_review():
     for entry in entries:
         assert entry.upstream_image == (
             "lscr.io/linuxserver/unifi-network-application@sha256:"
-            "5f5e76c95b5bd4becb0cdb1b96ef53a468e75ca0f7a096ca5c24fc30998b382a"
+            "a353d997851307c29c86e2b9758c66f53711e18b6c1e8da7a3c2d4f6a1a1ac7d"
         )
         assert entry.platform == "linux/amd64"
         assert entry.owner == entry.reviewed_by == "Lloyd Smart"
-        assert entry.reviewed_on == date(2026, 12, 2)
-        assert entry.expires_on == date(2026, 12, 9)
+        assert entry.reviewed_on == date(2026, 12, 15)
+        assert entry.expires_on == date(2026, 12, 22)
         assert entry.tracking_url == (
             "https://github.com/lloydsmart/unifi-cert-renewer/issues/63"
         )
@@ -584,14 +584,14 @@ def test_current_unifi_exception_registry_matches_approved_review():
             "fixed_version": fixed,
         }
     with pytest.raises(comparator.InvalidReportError, match="expired"):
-        comparator.load_exceptions(registry, today=date(2026, 12, 9))
+        comparator.load_exceptions(registry, today=date(2026, 12, 22))
 
 
 def test_current_unifi_registry_matches_exact_findings_without_alias_transfer():
     registry = (
         Path(__file__).resolve().parents[1] / ".security/container-exceptions.json"
     )
-    entries = comparator.load_exceptions(registry, today=date(2026, 12, 8))
+    entries = comparator.load_exceptions(registry, today=date(2026, 12, 21))
     assert all(entry.finding.fixed_version for entry in entries)
     comparison = comparator.Comparison(
         inherited=tuple(entry.finding for entry in entries),

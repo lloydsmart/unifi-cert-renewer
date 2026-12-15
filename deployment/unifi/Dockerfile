@@ -3,35 +3,41 @@
 ARG UNIFI_IMAGE
 FROM ${UNIFI_IMAGE}
 
+# The ls158 upstream includes the APT, Brotli, curl and OpenJDK fixes.
+# Upgrade glibc for CVE-2026-136270 and OpenSSL for USN-9466-1.
 RUN apt-get update \
     && apt-get install --no-install-recommends -y ca-certificates python3 python3-venv \
     && apt-get install --no-install-recommends --only-upgrade -y \
+        libc-bin=2.43-2ubuntu2.8 \
+        libc-gconv-modules-extra=2.43-2ubuntu2.8 \
+        libc6=2.43-2ubuntu2.8 \
+        libssl3t64=3.5.5-1ubuntu3.8 \
+        locales=2.43-2ubuntu2.8 \
+        openssl=3.5.5-1ubuntu3.8 \
+        openssl-provider-legacy=3.5.5-1ubuntu3.8 \
+    && for requirement in \
         apt=3.2.1ubuntu0.1 \
         apt-utils=3.2.1ubuntu0.1 \
+        curl=8.18.0-1ubuntu2.8 \
         libapt-pkg7.0=3.2.1ubuntu0.1 \
         libbrotli1=1.2.0-3ubuntu0.1 \
-        libssl3t64 openssl openssl-provider-legacy curl libcurl4t64 \
-        openjdk-25-jre-headless \
-    && for package in libssl3t64 openssl openssl-provider-legacy; do \
-        dpkg --compare-versions \
-            "$(dpkg-query -W -f='${Version}' "$package")" \
-            ge 3.5.5-1ubuntu3.6 || exit 1; \
-       done \
-    && for package in curl libcurl4t64; do \
+        libc-bin=2.43-2ubuntu2.8 \
+        libc-gconv-modules-extra=2.43-2ubuntu2.8 \
+        libc6=2.43-2ubuntu2.8 \
+        libcurl4t64=8.18.0-1ubuntu2.8 \
+        libssl3t64=3.5.5-1ubuntu3.8 \
+        locales=2.43-2ubuntu2.8 \
+        openjdk-25-jre-headless=25.0.5.1+2-1~26.04.1 \
+        openssl=3.5.5-1ubuntu3.8 \
+        openssl-provider-legacy=3.5.5-1ubuntu3.8; do \
+        package=${requirement%%=*}; \
+        minimum=${requirement#*=}; \
         status=$(dpkg-query -W -f='${db:Status-Status}' "$package") \
             && test "$status" = installed \
             && version=$(dpkg-query -W -f='${Version}' "$package") \
             && dpkg --validate-version "$version" \
-            && dpkg --compare-versions "$version" ge 8.18.0-1ubuntu2.8 \
-            || exit 1; \
-       done \
-    && for package in openjdk-25-jre-headless; do \
-        status=$(dpkg-query -W -f='${db:Status-Status}' "$package") \
-            && test "$status" = installed \
-            && version=$(dpkg-query -W -f='${Version}' "$package") \
-            && dpkg --validate-version "$version" \
-            && dpkg --compare-versions "$version" ge 25.0.5.1+2-1~26.04.1 \
-            || exit 1; \
+            && dpkg --compare-versions "$version" ge "$minimum" \
+            || { printf 'Package %s is missing or below %s.\n' "$package" "$minimum" >&2; exit 1; }; \
        done \
     && python3 -m venv /opt/unifi-cert-renewer/venv \
     && apt-get clean \

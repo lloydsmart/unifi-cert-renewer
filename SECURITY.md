@@ -684,20 +684,22 @@ Security properties that require negative tests include:
 
 ## Current Accepted Risks
 
-On 2 December 2026 Lloyd Smart approved temporary acceptance of the 38
+On 15 December 2026 Lloyd Smart approved temporary acceptance of the 38
 inherited UniFi Java findings (**27 HIGH and 11 CRITICAL**) until
-**00:00 UTC on 9 December 2026, exclusive**. The previous acceptance expired
-on 27 November. The decision includes the unresolved MongoDB/Snappy
+**00:00 UTC on 22 December 2026, exclusive**. The previous acceptance expired
+on 9 December. The decision includes the unresolved MongoDB/Snappy
 availability risk.
 
 The [exception registry](.security/container-exceptions.json) scopes each record
-to `linux/amd64`, the exact `10.6.106-ls147` upstream index digest
-`sha256:5f5e76c95b5bd4becb0cdb1b96ef53a468e75ca0f7a096ca5c24fc30998b382a`,
+to `linux/amd64`, the exact `10.6.109-ls158` upstream index digest
+`sha256:a353d997851307c29c86e2b9758c66f53711e18b6c1e8da7a3c2d4f6a1a1ac7d`,
 and its exact result class/type/target, advisory, package name/ID, installed
 version, path, scanner severity and fixed-version text. Introduced findings
 always block. The scanner rejects expired entries and enforces exact matching
 for each accepted finding.
 
+The [15 December review](docs/vendor-finding-review-2026-12-15.md) records
+the ls158 qualification, upstream security improvements and renewed acceptance.
 The [2 December review](docs/vendor-finding-review-2026-12-02.md) records
 the PR #102 scan results, the Guava metadata change and the ls156 comparison.
 The [20 November review](docs/vendor-finding-review-2026-11-20.md) documents
@@ -720,7 +722,7 @@ over `db.mongo.uri`. Report only compressor names/status, not credentials or
 connection strings. If Snappy is configured, reopen the risk decision
 immediately and assess a separately authorised mitigation or vendor fix.
 
-On 20 November the operator reported that management, guest-portal and
+On 15 December the operator confirmed that management, guest-portal and
 device-facing endpoints remain restricted to internal LAN/VPN networks, with
 no known incident. These reports were not independently verified. Malicious
 or compromised permitted clients, devices, peers and stored content remain
