@@ -52,6 +52,18 @@ docker run --rm \
         test ! -e /opt/unifi-cert-renewer/src/unifi_executor.py
         test ! -e /opt/unifi-cert-renewer/src/unifi_executor_files.py
         test ! -e /opt/unifi-cert-renewer/src/unifi_process.py
+        for package in libc-bin libc6; do
+            status=$(dpkg-query -W -f="\${db:Status-Status}" "$package")
+            test "$status" = installed
+            version=$(dpkg-query -W -f="\${Version}" "$package")
+            if ! dpkg --validate-version "$version" ||
+                ! dpkg --compare-versions "$version" ge 2.41-12+deb13u6; then
+                printf "Renewer %s version %s is below the Debian security fix.\n" \
+                    "$package" "$version" >&2
+                exit 1
+            fi
+            printf "Validated renewer %s=%s\n" "$package" "$version"
+        done
     '
 
 # Import the real entrypoint under the production restrictions. Its help/usage
@@ -106,35 +118,30 @@ docker run --rm \
         test -x /etc/s6-overlay/s6-rc.d/init-unifi-cert-renewer-recovery/run
         test -x /etc/s6-overlay/s6-rc.d/init-unifi-cert-renewer-secure-state/run
         test -x /etc/s6-overlay/s6-rc.d/svc-unifi-cert-renewer-executor/run
-        for package in libssl3t64 openssl openssl-provider-legacy; do
-            version=$(dpkg-query -W -f="\${Version}" "$package")
-            if ! dpkg --compare-versions "$version" ge 3.5.5-1ubuntu3.6; then
-                printf "UniFi %s version %s is below the Ubuntu security fix.\n" \
-                    "$package" "$version" >&2
-                exit 1
-            fi
-            printf "Validated UniFi %s=%s\n" "$package" "$version"
-        done
-        for package in curl libcurl4t64; do
+        for requirement in \
+            apt=3.2.1ubuntu0.1 \
+            apt-utils=3.2.1ubuntu0.1 \
+            curl=8.18.0-1ubuntu2.8 \
+            libapt-pkg7.0=3.2.1ubuntu0.1 \
+            libbrotli1=1.2.0-3ubuntu0.1 \
+            libc-bin=2.43-2ubuntu2.8 \
+            libc-gconv-modules-extra=2.43-2ubuntu2.8 \
+            libc6=2.43-2ubuntu2.8 \
+            libcurl4t64=8.18.0-1ubuntu2.8 \
+            libssl3t64=3.5.5-1ubuntu3.8 \
+            locales=2.43-2ubuntu2.8 \
+            openjdk-25-jre-headless=25.0.5.1+2-1~26.04.1 \
+            openssl=3.5.5-1ubuntu3.8 \
+            openssl-provider-legacy=3.5.5-1ubuntu3.8; do
+            package=${requirement%%=*}
+            minimum=${requirement#*=}
             status=$(dpkg-query -W -f="\${db:Status-Status}" "$package")
             test "$status" = installed
             version=$(dpkg-query -W -f="\${Version}" "$package")
             if ! dpkg --validate-version "$version" ||
-                ! dpkg --compare-versions "$version" ge 8.18.0-1ubuntu2.8; then
-                printf "UniFi %s version %s is below the Ubuntu security fix.\n" \
-                    "$package" "$version" >&2
-                exit 1
-            fi
-            printf "Validated UniFi %s=%s\n" "$package" "$version"
-        done
-        for package in openjdk-25-jre-headless; do
-            status=$(dpkg-query -W -f="\${db:Status-Status}" "$package")
-            test "$status" = installed
-            version=$(dpkg-query -W -f="\${Version}" "$package")
-            if ! dpkg --validate-version "$version" ||
-                ! dpkg --compare-versions "$version" ge 25.0.5.1+2-1~26.04.1; then
-                printf "UniFi %s version %s is below the Ubuntu security fix.\n" \
-                    "$package" "$version" >&2
+                ! dpkg --compare-versions "$version" ge "$minimum"; then
+                printf "UniFi %s version %s is below required minimum %s.\n" \
+                    "$package" "$version" "$minimum" >&2
                 exit 1
             fi
             printf "Validated UniFi %s=%s\n" "$package" "$version"
