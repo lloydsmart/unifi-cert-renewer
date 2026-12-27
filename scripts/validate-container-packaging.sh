@@ -124,15 +124,17 @@ docker run --rm \
             curl=8.18.0-1ubuntu2.8 \
             libapt-pkg7.0=3.2.1ubuntu0.1 \
             libbrotli1=1.2.0-3ubuntu0.1 \
-            libc-bin=2.43-2ubuntu2.8 \
-            libc-gconv-modules-extra=2.43-2ubuntu2.8 \
-            libc6=2.43-2ubuntu2.8 \
+            libc-bin=2.43-2ubuntu2.9 \
+            libc-gconv-modules-extra=2.43-2ubuntu2.9 \
+            libc6=2.43-2ubuntu2.9 \
             libcurl4t64=8.18.0-1ubuntu2.8 \
             libssl3t64=3.5.5-1ubuntu3.8 \
-            locales=2.43-2ubuntu2.8 \
+            locales=2.43-2ubuntu2.9 \
+            login.defs=1:4.17.4-2ubuntu3.2 \
             openjdk-25-jre-headless=25.0.5.1+2-1~26.04.1 \
             openssl=3.5.5-1ubuntu3.8 \
-            openssl-provider-legacy=3.5.5-1ubuntu3.8; do
+            openssl-provider-legacy=3.5.5-1ubuntu3.8 \
+            passwd=1:4.17.4-2ubuntu3.2; do
             package=${requirement%%=*}
             minimum=${requirement#*=}
             status=$(dpkg-query -W -f="\${db:Status-Status}" "$package")

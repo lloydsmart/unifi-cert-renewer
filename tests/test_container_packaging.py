@@ -20,15 +20,17 @@ UNIFI_MINIMUMS = {
     "curl": "8.18.0-1ubuntu2.8",
     "libapt-pkg7.0": "3.2.1ubuntu0.1",
     "libbrotli1": "1.2.0-3ubuntu0.1",
-    "libc-bin": "2.43-2ubuntu2.8",
-    "libc-gconv-modules-extra": "2.43-2ubuntu2.8",
-    "libc6": "2.43-2ubuntu2.8",
+    "libc-bin": "2.43-2ubuntu2.9",
+    "libc-gconv-modules-extra": "2.43-2ubuntu2.9",
+    "libc6": "2.43-2ubuntu2.9",
     "libcurl4t64": "8.18.0-1ubuntu2.8",
     "libssl3t64": "3.5.5-1ubuntu3.8",
-    "locales": "2.43-2ubuntu2.8",
+    "locales": "2.43-2ubuntu2.9",
+    "login.defs": "1:4.17.4-2ubuntu3.2",
     "openjdk-25-jre-headless": "25.0.5.1+2-1~26.04.1",
     "openssl": "3.5.5-1ubuntu3.8",
     "openssl-provider-legacy": "3.5.5-1ubuntu3.8",
+    "passwd": "1:4.17.4-2ubuntu3.2",
 }
 RENEWER_MINIMUMS = {
     "libc-bin": "2.41-12+deb13u6",
@@ -120,9 +122,23 @@ def _security_cases(minimum, older, newer):
 )
 @pytest.mark.parametrize(
     "status,version,accepted",
-    _security_cases("2.43-2ubuntu2.8", "2.43-2ubuntu2.7", "2.43-2ubuntu2.10"),
+    _security_cases("2.43-2ubuntu2.9", "2.43-2ubuntu2.8", "2.43-2ubuntu2.10"),
 )
 def test_unifi_glibc_guards_require_installed_security_fix(
+    tmp_path, source, package, status, version, accepted
+):
+    _assert_installed_package_guard(
+        tmp_path, source, package, status, version, accepted
+    )
+
+
+@pytest.mark.parametrize("source", GUARD_SOURCES)
+@pytest.mark.parametrize("package", ["login.defs", "passwd"])
+@pytest.mark.parametrize(
+    "status,version,accepted",
+    _security_cases("1:4.17.4-2ubuntu3.2", "1:4.17.4-2ubuntu3", "1:4.17.4-2ubuntu3.10"),
+)
+def test_unifi_shadow_guards_require_installed_security_fix(
     tmp_path, source, package, status, version, accepted
 ):
     _assert_installed_package_guard(

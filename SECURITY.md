@@ -684,11 +684,11 @@ Security properties that require negative tests include:
 
 ## Current Accepted Risks
 
-On 15 December 2026 Lloyd Smart approved temporary acceptance of the 38
-inherited UniFi Java findings (**27 HIGH and 11 CRITICAL**) until
-**00:00 UTC on 22 December 2026, exclusive**. The previous acceptance expired
-on 9 December. The decision includes the unresolved MongoDB/Snappy
-availability risk.
+On 27 December 2026 Lloyd Smart approved temporary acceptance of 45 inherited
+UniFi Java findings (**31 HIGH and 14 CRITICAL**) until **00:00 UTC on
+3 January 2027, exclusive**. The previous 38 approvals expired on 22 December.
+The [27 December review](docs/vendor-finding-review-2026-12-27.md) records
+the seven additions, package fixes, provider checks and residual risks.
 
 The [exception registry](.security/container-exceptions.json) scopes each record
 to `linux/amd64`, the exact `10.6.109-ls158` upstream index digest
@@ -710,21 +710,20 @@ For `CVE-2026-108106`, the observed inform path validates compressed input
 before allocation and limits incoming requests to 10 MiB. Valid compressed
 input can still expand substantially outside the default-key output cap.
 The MongoDB driver's configured compressor list defaults to empty and rejects
-Snappy when it is absent; however, the live configuration remains **unknown**.
-If Snappy is configured, bounded offline tests confirm that its internal
-allocation occurs before the driver's destination limit can protect it.
-The operator explicitly accepted this uncertainty; no disabled production
-Snappy setting, verified database trust boundary or new mitigation is claimed.
+Snappy when absent. On 27 December the deployed ls147 configuration omitted
+compressors in both MongoDB URIs. No connection override or Java MongoDB
+override was observed. Active negotiation and future ls158 settings remain
+unverified. If Snappy is enabled, earlier tests showed that the stream can
+allocate before the driver's destination limit protects it.
 
-Check the effective MongoDB compressor list as soon as server access is
-available and before expiry, including `MONGO_CONNECTION_OVERRIDE` precedence
-over `db.mongo.uri`. Report only compressor names/status, not credentials or
-connection strings. If Snappy is configured, reopen the risk decision
-immediately and assess a separately authorised mitigation or vendor fix.
+Check the effective compressor list again before deployment, including
+`MONGO_CONNECTION_OVERRIDE` precedence over `db.mongo.uri`. Report only
+compressor names or status. Reopen the decision immediately if Snappy is
+enabled. The operator accepts the remaining database and inform risks.
 
-On 15 December the operator confirmed that management, guest-portal and
-device-facing endpoints remain restricted to internal LAN/VPN networks, with
-no known incident. These reports were not independently verified. Malicious
+On 27 December the operator reconfirmed that management, guest-portal and
+device-facing endpoints remain restricted to trusted LAN/VPN networks.
+Access controls were not independently verified. Malicious
 or compromised permitted clients, devices, peers and stored content remain
 residual risks. No finding is declared inapplicable or non-exploitable.
 Prefer a vendor-fixed bundle and remove exceptions when no longer needed.
