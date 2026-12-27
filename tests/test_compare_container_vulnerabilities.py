@@ -402,10 +402,10 @@ def test_current_unifi_exception_registry_matches_approved_review():
     registry = (
         Path(__file__).resolve().parents[1] / ".security/container-exceptions.json"
     )
-    entries = comparator.load_exceptions(registry, today=date(2026, 12, 15))
+    entries = comparator.load_exceptions(registry, today=date(2026, 12, 27))
     identifiers = {entry.identifier for entry in entries}
 
-    assert len(entries) == len(identifiers) == 38
+    assert len(entries) == len(identifiers) == 45
     assert identifiers == {
         *(f"EX-UNIFI-20260926-{number:03d}" for number in range(2, 26)),
         "EX-UNIFI-20260930-026",
@@ -417,9 +417,10 @@ def test_current_unifi_exception_registry_matches_approved_review():
         "EX-UNIFI-20261018-032",
         "EX-UNIFI-20261018-033",
         *(f"EX-UNIFI-20261109-{number:03d}" for number in range(34, 40)),
+        *(f"EX-UNIFI-20261227-{number:03d}" for number in range(40, 47)),
     }
-    assert sum(entry.finding.severity == "HIGH" for entry in entries) == 27
-    assert sum(entry.finding.severity == "CRITICAL" for entry in entries) == 11
+    assert sum(entry.finding.severity == "HIGH" for entry in entries) == 31
+    assert sum(entry.finding.severity == "CRITICAL" for entry in entries) == 14
     for entry in entries:
         assert entry.upstream_image == (
             "lscr.io/linuxserver/unifi-network-application@sha256:"
@@ -427,8 +428,8 @@ def test_current_unifi_exception_registry_matches_approved_review():
         )
         assert entry.platform == "linux/amd64"
         assert entry.owner == entry.reviewed_by == "Lloyd Smart"
-        assert entry.reviewed_on == date(2026, 12, 15)
-        assert entry.expires_on == date(2026, 12, 22)
+        assert entry.reviewed_on == date(2026, 12, 27)
+        assert entry.expires_on == date(2027, 1, 3)
         assert entry.tracking_url == (
             "https://github.com/lloydsmart/unifi-cert-renewer/issues/63"
         )
@@ -563,11 +564,75 @@ def test_current_unifi_exception_registry_matches_approved_review():
             "HIGH",
             "1.1.10.9",
         ),
+        (
+            40,
+            "CVE-2026-118028",
+            "org.apache.tomcat.embed:tomcat-embed-core",
+            "10.1.54",
+            "tomcat-embed-core-10.1.54.jar",
+            "CRITICAL",
+            "11.0.29, 10.1.62, 9.0.124",
+        ),
+        (
+            41,
+            "CVE-2026-59313",
+            "org.springframework:spring-webmvc",
+            "6.2.18",
+            "spring-webmvc-6.2.18.jar",
+            "CRITICAL",
+            "7.0.9",
+        ),
+        (
+            42,
+            "CVE-2026-71290",
+            "org.apache.httpcomponents.client5:httpclient5",
+            "5.5.2",
+            "httpclient5-5.5.2.jar",
+            "CRITICAL",
+            "5.6.4",
+        ),
+        (
+            43,
+            "CVE-2026-12860",
+            "org.bouncycastle:bcprov-jdk18on",
+            "1.84",
+            "bcprov-jdk18on-1.84.jar",
+            "HIGH",
+            "1.85",
+        ),
+        (
+            44,
+            "CVE-2026-47889",
+            "org.springframework:spring-web",
+            "6.2.18",
+            "spring-web-6.2.18.jar",
+            "HIGH",
+            "7.0.9",
+        ),
+        (
+            45,
+            "CVE-2026-59282",
+            "org.springframework:spring-beans",
+            "6.2.18",
+            "spring-beans-6.2.18.jar",
+            "HIGH",
+            "7.0.9",
+        ),
+        (
+            46,
+            "CVE-2026-93452",
+            "org.xerial.snappy:snappy-java",
+            "1.1.10.8",
+            "snappy-java-1.1.10.8.jar",
+            "HIGH",
+            "1.1.10.9",
+        ),
     ):
+        batch = "20261109" if number < 40 else "20261227"
         entry = next(
             entry
             for entry in entries
-            if entry.identifier == f"EX-UNIFI-20261109-{number:03d}"
+            if entry.identifier == f"EX-UNIFI-{batch}-{number:03d}"
         )
         assert asdict(entry.finding) == {
             "identity": {
@@ -583,15 +648,17 @@ def test_current_unifi_exception_registry_matches_approved_review():
             "severity": severity,
             "fixed_version": fixed,
         }
+    with pytest.raises(comparator.InvalidReportError, match="future"):
+        comparator.load_exceptions(registry, today=date(2026, 12, 26))
     with pytest.raises(comparator.InvalidReportError, match="expired"):
-        comparator.load_exceptions(registry, today=date(2026, 12, 22))
+        comparator.load_exceptions(registry, today=date(2027, 1, 3))
 
 
 def test_current_unifi_registry_matches_exact_findings_without_alias_transfer():
     registry = (
         Path(__file__).resolve().parents[1] / ".security/container-exceptions.json"
     )
-    entries = comparator.load_exceptions(registry, today=date(2026, 12, 21))
+    entries = comparator.load_exceptions(registry, today=date(2027, 1, 2))
     assert all(entry.finding.fixed_version for entry in entries)
     comparison = comparator.Comparison(
         inherited=tuple(entry.finding for entry in entries),
@@ -601,7 +668,7 @@ def test_current_unifi_registry_matches_exact_findings_without_alias_transfer():
     accepted = comparator.apply_exceptions(
         comparison, entries, entries[0].upstream_image, PLATFORM
     )
-    assert len(accepted.accepted) == 38
+    assert len(accepted.accepted) == 45
     assert not accepted.blocked
 
     cve = next(
